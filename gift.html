@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Gift</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Arial Black', sans-serif; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100; background: #000;
+        }
+
+        #start-btn {
+            padding: 20px 40px; font-size: 22px; cursor: pointer;
+            background: transparent; border: 2px solid #ff1493; border-radius: 10px;
+            color: #ff1493; font-weight: bold; text-transform: uppercase;
+            box-shadow: 0 0 15px #ff1493; transition: 0.3s;
+        }
+        #start-btn:hover { background: #ff1493; color: white; }
+
+        #text-display {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: #ff69b4; font-size: 15vw; font-weight: 900;
+            text-shadow: 0 0 20px #ff1493, 0 0 40px #ff007f;
+            z-index: 10; display: none; text-align: center; white-space: nowrap;
+        }
+
+        #cat-sticker {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 280px; display: none; z-index: 20;
+            animation: bounce 0.5s infinite alternate ease-in-out;
+        }
+
+        @keyframes bounce { from { transform: translate(-50%, -45%); } to { transform: translate(-50%, -65%); } }
+    </style>
+</head>
+<body>
+
+    <div id="overlay"><button id="start-btn">OPEN BIRTHDAY GIFT 🎁</button></div>
+    <div id="text-display">3</div>
+    <img id="cat-sticker" src="https://media.tenor.com/On7tT96U_mAAAAAi/milk-mocha.gif">
+    <canvas id="matrix"></canvas>
+
+    <audio id="audio" crossorigin="anonymous">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        const btn = document.getElementById('start-btn');
+        const overlay = document.getElementById('overlay');
+        const txt = document.getElementById('text-display');
+        const cat = document.getElementById('cat-sticker');
+        const audio = document.getElementById('audio');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const letters = "010101HAPPYBIRTHDAY010101$#%&";
+        const fontSize = 18;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff1493";
+            ctx.font = "bold " + fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const char = letters[Math.floor(Math.random() * letters.length)];
+                ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+
+        let matrixInterval;
+        const sequence = [
+            {t: "3", d: 1000}, {t: "2", d: 1000}, {t: "1", d: 1000},
+            {t: "HAPPY", d: 800}, {t: "BIRTHDAY", d: 800},
+            {t: "TO", d: 600}, {t: "YOU", d: 1000}
+        ];
+
+        btn.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            txt.style.display = 'block';
+            
+            // Play music, but continue even if it fails
+            audio.play().catch(e => console.log("Audio play blocked, but animation starting..."));
+            
+            matrixInterval = setInterval(drawMatrix, 50);
+            startSequence(0);
+        });
+
+        function startSequence(step) {
+            if (step < sequence.length) {
+                txt.innerText = sequence[step].t;
+                setTimeout(() => startSequence(step + 1), sequence[step].d);
+            } else {
+                txt.style.display = 'none';
+                clearInterval(matrixInterval);
+                // Clear for finale
+                ctx.fillStyle = "black";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                cat.style.display = 'block';
+            }
+        }
+
+        window.onresize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    </script>
+</body>
+</html>
